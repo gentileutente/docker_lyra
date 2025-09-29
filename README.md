@@ -10,6 +10,24 @@ This Docker setup provides a containerized environment for running NVIDIA's Lyra
 - Docker and Docker Compose installed
 - NVIDIA Container Toolkit (nvidia-docker2) for GPU support
 
+### Model Access Requirements
+**⚠️ CRITICAL: You must obtain these BEFORE starting the setup:**
+
+1. **Hugging Face Account & Token:**
+   - Create account at https://huggingface.co/
+   - Generate access token at https://huggingface.co/settings/tokens
+   - Token must have "Read" permissions
+
+2. **NVIDIA Model Access (Gated Repositories):**
+   - Request access to these NVIDIA repositories (approval required):
+     - https://huggingface.co/nvidia/Cosmos-Tokenize1-CV8x8x8-720p
+     - https://huggingface.co/nvidia/GEN3C-Cosmos-7B
+     - https://huggingface.co/nvidia/Lyra
+   - **Timeline:** Approval can take hours to days
+   - **Note:** Docker setup will work without these, but model downloads will fail
+
+**💡 Tip:** Request NVIDIA access first, then proceed with Docker setup while waiting for approval.
+
 ### Installation of Prerequisites
 
 #### Ubuntu/Debian

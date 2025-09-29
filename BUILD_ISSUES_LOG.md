@@ -112,28 +112,6 @@ docker-compose build --no-cache
 
 ---
 
-## Lessons Learned
-
-### Technical Insights:
-1. **Conda ToS Issues**: Modern conda installations have Terms of Service requirements that can block automated builds
-2. **Miniforge vs Miniconda**: Miniforge is a better choice for Docker builds as it avoids commercial licensing issues
-3. **Base Image Availability**: Always verify Docker base images exist before using specific version tags
-4. **Volume Strategy**: Simpler to build everything into image vs complex volume mounting for dependencies
-
-### Best Practices Applied:
-- ✅ Use community-maintained distributions (conda-forge/miniforge) for reproducible builds  
-- ✅ Verify base image availability before committing to specific versions
-- ✅ Include proper error handling in setup scripts
-- ✅ Document all configuration changes and rationale
-
-### Future Recommendations:
-- Consider using multi-stage builds to reduce final image size
-- Add health checks to verify environment setup
-- Consider caching strategies for faster rebuilds
-- Add automatic testing of built image functionality
-
----
-
 ## Quick Reference Commands
 
 ### If ToS issues occur again:
@@ -305,6 +283,78 @@ Access to model nvidia/Cosmos-Tokenize1-CV8x8x8-720p is restricted and you are n
 **Workaround**: None - access approval is required from NVIDIA
 
 **Files Modified**: `README.md` (added warning in step 4)
+
+---
+
+## Lessons Learned
+
+### Technical Insights:
+1. **Conda Distribution Choice**: Miniforge is superior to Miniconda for Docker builds as it avoids Anaconda Terms of Service requirements and uses conda-forge by default
+2. **Base Image Verification**: Always verify Docker base images exist in the registry before using specific version tags (Ubuntu 24.04 CUDA images weren't available)
+3. **CUDA Build Environment**: Complex CUDA packages require explicit architecture targeting via `TORCH_CUDA_ARCH_LIST` environment variables
+4. **Entrypoint Script Creation**: Multi-line shell script creation in Dockerfile RUN commands is fragile - use heredoc syntax or COPY approach instead
+5. **Gated Repository Access**: Modern AI models often require explicit access approval, especially from enterprise vendors like NVIDIA
+6. **Volume Strategy**: Simpler to build dependencies into image vs complex volume mounting for source code
+7. **Docker Compose Evolution**: Newer versions deprecate version fields and change syntax patterns
+
+### Build Process Insights:
+- **Sequential Failure Pattern**: Issues compound - base image problems lead to conda issues, which lead to CUDA problems, etc.
+- **Environment Variable Importance**: CUDA compilation requires consistent `CUDA_HOME`, `TORCH_CUDA_ARCH_LIST` throughout entire build
+- **Error Isolation Strategy**: Split complex package installations into separate steps for better debugging
+- **Workaround vs Fix**: Sometimes bypassing broken components (entrypoint) is more reliable than fixing them
+
+### Best Practices Applied:
+- ✅ Use community-maintained distributions (conda-forge/miniforge) for reproducible builds  
+- ✅ Verify base image availability before committing to specific versions
+- ✅ Include proper error handling and fallbacks in setup scripts
+- ✅ Document all configuration changes and rationale with specific line numbers
+- ✅ Set explicit environment variables for CUDA compilation
+- ✅ Use docker-compose.yml overrides when Dockerfile entrypoints fail
+- ✅ Plan for gated repository access in deployment workflows
+
+### Future Recommendations:
+- **Multi-stage Builds**: Consider separating build dependencies from runtime to reduce final image size
+- **Health Checks**: Add container health checks to verify environment setup automatically
+- **Caching Strategy**: Implement proper Docker layer caching for faster rebuilds
+- **Alternative Approaches**: Evaluate whether to create entrypoint scripts via COPY instead of inline RUN commands
+- **Access Management**: Document and automate gated repository access request process
+- **Testing Pipeline**: Add automatic testing of built image functionality before deployment
+- **Version Pinning**: Consider pinning specific Miniforge and base image versions for reproducibility
+- **Security Hardening**: Create non-root user in container for better security practices
+
+### Quick Reference Commands
+
+### If ToS issues occur again:
+```bash
+# Check conda configuration
+conda config --show channels
+
+# Use miniforge instead of miniconda
+wget https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+```
+
+### CUDA compilation issues:
+```bash
+# Set proper CUDA environment
+export TORCH_CUDA_ARCH_LIST="6.0;6.1;7.0;7.5;8.0;8.6;9.0+PTX"
+export CUDA_HOME=/usr/local/cuda
+
+# Test CUDA availability
+python -c "import torch; print(torch.cuda.is_available())"
+```
+
+### Testing the fix:
+```bash
+# Clean build test
+docker-compose build --no-cache
+
+# Quick build test  
+docker-compose build
+
+# Run container
+docker-compose up -d
+docker-compose exec lyra /bin/bash
+```
 
 ---
 
