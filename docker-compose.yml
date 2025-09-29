@@ -1,0 +1,35 @@
+services:
+  lyra:
+    build: .
+    image: lyra:latest
+    container_name: lyra-container
+    
+    # GPU support
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - PYTHONPATH=/workspace
+      - CUDA_HOME=/usr/local/cuda
+    
+    # Volume mounts
+    volumes:
+      - ./data:/workspace/data  # Mount for datasets
+      - ./checkpoints:/workspace/checkpoints  # Mount for model checkpoints
+      - ./outputs:/workspace/outputs  # Mount for outputs
+    
+    # Port mapping (optional, for Jupyter notebooks or web interfaces)
+    ports:
+      - "8888:8888"  # Jupyter
+      - "6006:6006"  # TensorBoard
+    
+    # Keep container running
+    tty: true
+    stdin_open: true
+    
+    # Working directory
+    working_dir: /workspace
+    
+    # Override entrypoint and command to bypass the broken entrypoint
+    entrypoint: ""
+    command: ["/bin/bash", "-c", "source /opt/conda/etc/profile.d/conda.sh && conda activate lyra && echo 'Lyra environment activated' && exec /bin/bash"]

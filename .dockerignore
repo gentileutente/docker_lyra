@@ -1,0 +1,33 @@
+# Ignore unnecessary files during Docker build
+.git
+.gitignore
+README.md
+*.md
+.dockerignore
+docker-compose.yml
+
+# Data directories (will be mounted)
+data/
+checkpoints/
+outputs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Logs
+*.log

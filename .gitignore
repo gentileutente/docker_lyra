@@ -1,0 +1,107 @@
+# Docker Lyra .gitignore
+# Exclude downloaded data, models, and generated outputs
+
+# Data directories (downloaded content)
+data/
+checkpoints/
+outputs/
+
+# Cloned Lyra repository (if using old local clone approach)
+lyra-repo/
+
+# Docker build artifacts
+.docker/
+docker-volumes/
+
+# OS-specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Model files and datasets (large files)
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.bin
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+.cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docker-specific ignores
+Dockerfile.backup
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Hugging Face cache (if accidentally created locally)
+.cache/huggingface/
+
+# NVIDIA/CUDA temporary files
+*.fatbin
+*.cubin
+
+# Generated documentation
+docs/_build/
+site/
